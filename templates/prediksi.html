@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediksi ML — PPN Brondong</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #05111f;
+      --surface:     #0a1e33;
+      --surface2:    #0f2a44;
+      --border:      rgba(56,189,248,0.10);
+      --border2:     rgba(56,189,248,0.24);
+      --ocean:       #38bdf8;
+      --ocean-dim:   rgba(56,189,248,0.12);
+      --seafoam:     #34d399;
+      --seafoam-dim: rgba(52,211,153,0.12);
+      --sand:        #fcd34d;
+      --sand-dim:    rgba(252,211,77,0.12);
+      --violet:      #a78bfa;
+      --violet-dim:  rgba(167,139,250,0.14);
+      --text:        #e0f2fe;
+      --muted:       #7cb9d8;
+      --radius:      10px;
+      --radius-lg:   16px;
+    }
+
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+
+    .site-header {
+      background: #062036;
+      border-bottom: 2px solid var(--border2);
+      padding: 1rem 2rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .header-icon {
+      width: 44px; height: 44px; background: var(--ocean-dim); border: 1px solid var(--border2);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .header-text h1 { font-size: 14px; font-weight: 600; color: var(--ocean); }
+    .header-text p { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .ml-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--violet-dim); border: 1px solid rgba(167,139,250,0.3);
+      color: var(--violet); font-size: 12px; font-weight: 500;
+    }
+    .ml-pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--seafoam); box-shadow: 0 0 8px var(--seafoam); }
+
+    nav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+      height: 48px; position: sticky; top: 0; z-index: 100;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+    .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ocean); box-shadow: 0 0 8px var(--ocean); }
+    .nav-links { display: flex; gap: 3px; }
+    .nav-links a { padding: 5px 13px; border-radius: 6px; font-size: 13px; color: var(--muted); text-decoration: none; transition: all .15s; }
+    .nav-links a:hover { background: var(--surface2); color: var(--text); }
+    .nav-links a.active { background: var(--ocean-dim); color: var(--ocean); }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 1.75rem; flex-wrap: wrap; }
+    .page-header h2 { font-size: 20px; font-weight: 600; letter-spacing: -.4px; margin-bottom: 3px; }
+    .page-header p { font-size: 13px; color: var(--muted); }
+
+    .horizon-pills { display: flex; gap: 6px; background: var(--surface); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .horizon-pills a {
+      padding: 6px 13px; border-radius: 7px; font-size: 12.5px; font-weight: 500;
+      color: var(--muted); text-decoration: none; transition: all .15s;
+    }
+    .horizon-pills a:hover { color: var(--text); }
+    .horizon-pills a.active { background: var(--ocean); color: #05111f; }
+
+    /* KPI */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 1.75rem; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.15rem 1.3rem; position: relative; overflow: hidden;
+    }
+    .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+    .kpi-card.ocean::before   { background: var(--ocean); }
+    .kpi-card.seafoam::before { background: var(--seafoam); }
+    .kpi-card.sand::before    { background: var(--sand); }
+    .kpi-card.violet::before  { background: var(--violet); }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px; }
+    .kpi-value { font-size: 22px; font-weight: 600; letter-spacing: -.6px; font-family: 'DM Mono', monospace; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+    .kpi-card.ocean .kpi-value   { color: var(--ocean); }
+    .kpi-card.seafoam .kpi-value { color: var(--seafoam); }
+    .kpi-card.sand .kpi-value    { color: var(--sand); }
+    .kpi-card.violet .kpi-value  { color: var(--violet); }
+
+    /* MAIN GRID */
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.4rem; margin-bottom: 1.5rem; }
+    .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .chart-title { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+    .chart-sub { font-size: 12px; color: var(--muted); }
+    .legend-row { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .line-solid { width: 18px; height: 3px; background: var(--ocean); border-radius: 2px; }
+    .line-dash { width: 18px; height: 0; border-top: 2px dashed var(--seafoam); }
+    .area-box { width: 14px; height: 10px; background: rgba(52,211,153,0.18); border: 1px solid rgba(52,211,153,0.45); border-radius: 3px; }
+
+    .split-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+
+    /* TABLE */
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .table-head { padding: 1rem 1.4rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .table-head span { font-size: 14px; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { padding: 9px 1.2rem; text-align: left; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 500; background: var(--surface2); border-bottom: 1px solid var(--border); }
+    thead th:last-child, tbody td:last-child { text-align: right; }
+    tbody tr { border-bottom: 1px solid var(--border); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(56,189,248,.03); }
+    tbody td { padding: 10px 1.2rem; font-size: 13px; }
+    .mono { font-family: 'DM Mono', monospace; }
+    .day-pill { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; background: var(--surface2); color: var(--muted); margin-left: 6px; }
+    .range-text { font-size: 11px; color: var(--muted); display: block; }
+
+    /* SIMULATOR CARD */
+    .sim-card {
+      background: linear-gradient(160deg, #0a1e33 0%, #0d2742 100%);
+      border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 1.4rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sim-form { display: flex; flex-direction: column; gap: 12px; margin-top: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 12px; color: var(--muted); }
+    .form-group select, .form-group input {
+      background: var(--bg); border: 1px solid var(--border2); border-radius: 8px;
+      color: var(--text); padding: 8px 12px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+      outline: none; height: 38px;
+    }
+    .form-group select:focus, .form-group input:focus { border-color: var(--ocean); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .btn-predict {
+      margin-top: 4px; width: 100%; height: 40px; border: none; border-radius: 9px;
+      background: linear-gradient(135deg, var(--ocean) 0%, var(--seafoam) 100%);
+      color: #05111f; font-weight: 600; font-size: 13.5px; font-family: 'DM Sans', sans-serif;
+      cursor: pointer; transition: opacity .15s;
+    }
+    .btn-predict:hover { opacity: .9; }
+
+    .sim-result {
+      margin-top: 1.2rem; padding: 1rem 1.1rem; border-radius: 12px;
+      background: rgba(5, 17, 31, 0.75); border: 1px solid var(--border2);
+    }
+    .sim-res-label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+    .sim-res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .sim-val-vol { font-size: 20px; font-weight: 600; color: var(--seafoam); font-family: 'DM Mono', monospace; }
+    .sim-val-rp  { font-size: 20px; font-weight: 600; color: var(--sand); font-family: 'DM Mono', monospace; }
+
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      main { padding: 1rem 1rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="site-header">
+  <div class="header-left">
+    <div class="header-icon">⚓</div>
+    <div class="header-text">
+      <h1>Pelabuhan Perikanan Nusantara Brondong</h1>
+      <p>Sistem Informasi Pendaratan Ikan — Modul Prediksi & Simulasi Produksi</p>
+    </div>
+  </div>
+  <div class="ml-badge">
+    <span class="ml-pulse"></span>
+    {{ metrics.model_name or 'Gradient Boosting + Random Forest' }}
+  </div>
+</div>
+
+<nav>
+  <div class="nav-brand"><span class="nav-dot"></span>SiPendaratan</div>
+  <div class="nav-links">
+    <a href="/">Dashboard</a>
+    <a href="/statistik">Statistik</a>
+    <a href="/prediksi" class="active">Prediksi ML</a>
+    <a href="/api/pendaratan" target="_blank">API</a>
+  </div>
+</nav>
+
+<main>
+  <div class="top-bar">
+    <div class="page-header">
+      <h2>Prediksi Pendaratan Ikan</h2>
+      <p>Proyeksi volume tangkapan harian & estimasi hasil per trip berbasis Machine Learning</p>
+    </div>
+    <div class="horizon-pills">
+      <a href="/prediksi?horizon=3" class="{% if horizon == 3 %}active{% endif %}">3 Hari</a>
+      <a href="/prediksi?horizon=7" class="{% if horizon == 7 %}active{% endif %}">7 Hari</a>
+      <a href="/prediksi?horizon=14" class="{% if horizon == 14 %}active{% endif %}">14 Hari</a>
+    </div>
+  </div>
+
+  <!-- KPI Ringkasan Prediksi -->
+  <div class="kpi-grid">
+    <div class="kpi-card seafoam">
+      <div class="kpi-label">Proyeksi Volume ({{ horizon }} Hari)</div>
+      <div class="kpi-value">{{ "{:,.0f}".format(metrics.total_pred_vol or 0) }} kg</div>
+      <div class="kpi-sub">Akumulasi tangkapan ke depan</div>
+    </div>
+    <div class="kpi-card sand">
+      <div class="kpi-label">Proyeksi Nilai ({{ horizon }} Hari)</div>
+      <div class="kpi-value">Rp {{ "{:,.0f}".format((metrics.total_pred_nilai or 0) / 1000000) }} Jt</div>
+      <div class="kpi-sub">Rata-rata Rp {{ "{:,.0f}".format(metrics.avg_harga_kg or 0) }}/kg</div>
+    </div>
+    <div class="kpi-card ocean">
+      <div class="kpi-label">Error Rata-rata (MAE)</div>
+      <div class="kpi-value">{{ "{:,.0f}".format(metrics.mae or 0) }} kg</div>
+      <div class="kpi-sub">MAPE Model: {{ metrics.mape or 0 }}%</div>
+    </div>
+    <div class="kpi-card violet">
+      <div class="kpi-label">Arsitektur Model</div>
+      <div class="kpi-value" style="font-size:16px;padding-top:4px;">GBR + Ridge</div>
+      <div class="kpi-sub">Dilatih real-time dari MySQL</div>
+    </div>
+  </div>
+
+  <!-- Grafik Time-Series Aktual vs Forecast -->
+  <div class="chart-card">
+    <div class="chart-head">
+      <div>
+        <div class="chart-title">Kurva Aktual vs Prediksi Volume Harian</div>
+        <div class="chart-sub">Garis putus-putus menampilkan proyeksi {{ horizon }} hari ke depan beserta rentang kepercayaan</div>
+      </div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="line-solid"></span>Data Aktual (kg)</span>
+        <span class="legend-item"><span class="line-dash"></span>Prediksi Model (kg)</span>
+        <span class="legend-item"><span class="area-box"></span>Rentang Estimasi</span>
+      </div>
+    </div>
+    <div style="position:relative;height:290px;">
+      <canvas id="forecastChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Tabel Forecast & Kalkulator Simulasi Trip -->
+  <div class="split-grid">
+
+    <div class="table-wrap">
+      <div class="table-head">
+        <span>Rincian Proyeksi {{ horizon }} Hari ke Depan</span>
+        <span style="font-size:12px;color:var(--muted);">Estimasi Harian</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Est. Trip</th>
+            <th>Prediksi Volume</th>
+            <th>Estimasi Nilai</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in forecast %}
+          <tr>
+            <td>
+              <strong>{{ f.label }}</strong>
+              <span class="day-pill">{{ f.hari }}</span>
+            </td>
+            <td class="mono">{{ f.est_trip }} trip</td>
+            <td class="mono" style="color:var(--seafoam);">
+              {{ "{:,.0f}".format(f.pred_volume) }} kg
+              <span class="range-text">{{ "{:,.0f}".format(f.lower_volume) }} – {{ "{:,.0f}".format(f.upper_volume) }} kg</span>
+            </td>
+            <td class="mono" style="color:var(--sand);">Rp {{ "{:,.0f}".format(f.pred_nilai) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Kalkulator Simulasi Trip (Random Forest) -->
+    <div class="sim-card">
+      <div>
+        <div class="chart-title">Simulasi Prediksi per Trip</div>
+        <div class="chart-sub">Model Random Forest memprediksi hasil tangkapan berdasarkan spesifikasi trip</div>
+
+        <form id="simForm" class="sim-form">
+          <div class="form-group">
+            <label for="sim-kapal">Pilih Kapal</label>
+            <select id="sim-kapal">
+              {% for k in kapal_list %}
+              <option value="{{ k.id_kapal }}">{{ k.nama_kapal }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="sim-alat">Alat Tangkap</label>
+            <select id="sim-alat">
+              {% for a in alat_list %}
+              <option value="{{ a.id_alat }}">{{ a.nama_alat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="sim-hari">Hari Operasi</label>
+              <input type="number" id="sim-hari" value="4" min="1" max="30" />
+            </div>
+            <div class="form-group">
+              <label for="sim-abk">Jumlah ABK</label>
+              <input type="number" id="sim-abk" value="10" min="1" max="50" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-predict">Hitung Prediksi Trip</button>
+        </form>
+      </div>
+
+      <div class="sim-result">
+        <div class="sim-res-label">Hasil Estimasi Model Random Forest</div>
+        <div class="sim-res-grid">
+          <div>
+            <div style="font-size:11px;color:var(--muted);">Estimasi Volume</div>
+            <div class="sim-val-vol" id="res-vol">— kg</div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);">Estimasi Nilai</div>
+            <div class="sim-val-rp" id="res-rp">Rp —</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script id="ml-payload" type="application/json">
+{
+  "historis": {{ historis | tojson }},
+  "forecast": {{ forecast | tojson }}
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  const payload = JSON.parse(document.getElementById('ml-payload').textContent);
+  const hist = payload.historis;
+  const fore = payload.forecast;
+
+  const labels = [...hist.map(h => h.label), ...fore.map(f => f.label)];
+  const actualSeries = [...hist.map(h => h.volume), ...fore.map(() => null)];
+
+  // Sambungkan titik terakhir data aktual ke titik pertama prediksi agar garis menyambung mulus
+  const lastActual = hist.length ? hist[hist.length - 1].volume : null;
+  const predSeries = [
+    ...hist.map((_, i) => (i === hist.length - 1 ? lastActual : null)),
+    ...fore.map(f => f.pred_volume)
+  ];
+  const upperSeries = [
+    ...hist.map((_, i) => (i === hist.length - 1 ? lastActual : null)),
+    ...fore.map(f => f.upper_volume)
+  ];
+  const lowerSeries = [
+    ...hist.map((_, i) => (i === hist.length - 1 ? lastActual : null)),
+    ...fore.map(f => f.lower_volume)
+  ];
+
+  new Chart(document.getElementById('forecastChart'), {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'Aktual (kg)',
+          data: actualSeries,
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56, 189, 248, 0.12)',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#38bdf8',
+          pointRadius: 4,
+          tension: 0.35,
+          fill: false
+        },
+        {
+          label: 'Prediksi (kg)',
+          data: predSeries,
+          borderColor: '#34d399',
+          borderDash: [6, 5],
+          borderWidth: 2.5,
+          pointBackgroundColor: '#34d399',
+          pointRadius: 4,
+          tension: 0.35,
+          fill: false
+        },
+        {
+          label: 'Batas Atas',
+          data: upperSeries,
+          borderColor: 'rgba(52, 211, 153, 0.25)',
+          borderWidth: 1,
+          pointRadius: 0,
+          tension: 0.35,
+          fill: '+1',
+          backgroundColor: 'rgba(52, 211, 153, 0.14)'
+        },
+        {
+          label: 'Batas Bawah',
+          data: lowerSeries,
+          borderColor: 'rgba(52, 211, 153, 0.25)',
+          borderWidth: 1,
+          pointRadius: 0,
+          tension: 0.35,
+          fill: false
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          filter: item => item.parsed.y !== null && !item.dataset.label.startsWith('Batas'),
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${Math.round(ctx.parsed.y).toLocaleString('id-ID')} kg`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(56,189,248,0.06)' }, ticks: { color: '#7cb9d8', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(56,189,248,0.06)' }, ticks: { color: '#7cb9d8', font: { size: 11 }, callback: v => v.toLocaleString('id-ID') + ' kg' } }
+      }
+    }
+  });
+
+  // Kalkulator Simulasi Trip (AJAX ke /api/prediksi/trip)
+  async function hitungSimulasi() {
+    const body = {
+      id_kapal: document.getElementById('sim-kapal').value,
+      id_alat: document.getElementById('sim-alat').value,
+      hari_operasi: document.getElementById('sim-hari').value,
+      jumlah_abk: document.getElementById('sim-abk').value
+    };
+    const res = await fetch('/api/prediksi/trip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      document.getElementById('res-vol').textContent = Math.round(data.pred_volume).toLocaleString('id-ID') + ' kg';
+      document.getElementById('res-rp').textContent = 'Rp ' + Math.round(data.pred_nilai).toLocaleString('id-ID');
+    }
+  }
+
+  document.getElementById('simForm').addEventListener('submit', e => {
+    e.preventDefault();
+    hitungSimulasi();
+  });
+
+  // Hitung otomatis saat halaman pertama kali dibuka
+  hitungSimulasi();
+</script>
+
+</body>
+</html>

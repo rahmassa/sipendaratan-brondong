@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistik — PPN Brondong</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #05111f;
+      --surface:     #0a1e33;
+      --surface2:    #0f2a44;
+      --border:      rgba(56,189,248,0.10);
+      --border2:     rgba(56,189,248,0.22);
+      --ocean:       #38bdf8;
+      --ocean-dim:   rgba(56,189,248,0.12);
+      --seafoam:     #34d399;
+      --seafoam-dim: rgba(52,211,153,0.12);
+      --sand:        #fcd34d;
+      --sand-dim:    rgba(252,211,77,0.12);
+      --coral:       #fb7185;
+      --violet:      #a78bfa;
+      --text:        #e0f2fe;
+      --muted:       #7cb9d8;
+      --radius:      10px;
+      --radius-lg:   16px;
+    }
+
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+
+    .site-header {
+      background: #062036;
+      border-bottom: 2px solid var(--border2);
+      padding: 1rem 2rem;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .header-icon { width: 44px; height: 44px; background: var(--ocean-dim); border: 1px solid var(--border2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .header-text h1 { font-size: 14px; font-weight: 600; color: var(--ocean); }
+    .header-text p { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+    nav {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+      height: 48px; position: sticky; top: 0; z-index: 100;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+    .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ocean); box-shadow: 0 0 8px var(--ocean); }
+    .nav-links { display: flex; gap: 3px; }
+    .nav-links a { padding: 5px 13px; border-radius: 6px; font-size: 13px; color: var(--muted); text-decoration: none; transition: all .15s; }
+    .nav-links a:hover { background: var(--surface2); color: var(--text); }
+    .nav-links a.active { background: var(--ocean-dim); color: var(--ocean); }
+
+    main { max-width: 1200px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+    .page-header { margin-bottom: 1.75rem; }
+    .page-header h2 { font-size: 20px; font-weight: 600; letter-spacing: -.4px; margin-bottom: 3px; }
+    .page-header p { font-size: 13px; color: var(--muted); }
+
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 1.5rem; }
+    .chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.4rem; }
+    .chart-card.full { grid-column: 1 / -1; }
+    .chart-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .chart-sub { font-size: 12px; color: var(--muted); margin-bottom: 1.2rem; }
+
+    /* TOP 10 BARS */
+    .fish-list { display: flex; flex-direction: column; gap: 10px; }
+    .fish-row { display: flex; flex-direction: column; gap: 4px; }
+    .fish-label-row { display: flex; justify-content: space-between; align-items: center; }
+    .fish-name { font-size: 12.5px; font-weight: 500; }
+    .fish-val { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+    .fish-bar-bg { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+    .fish-bar-fill { height: 100%; border-radius: 3px; background: var(--ocean); }
+    .fish-bar-fill.gold { background: var(--sand); }
+    .fish-rank {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px;
+      background: var(--ocean-dim); color: var(--ocean);
+      border-radius: 50%; font-size: 11px; font-weight: 600; flex-shrink: 0;
+    }
+    .fish-rank.gold { background: var(--sand-dim); color: var(--sand); }
+
+    @media (max-width: 768px) {
+      .site-header, nav { padding: 0 1rem; }
+      .site-header { padding: 1rem; }
+      main { padding: 1rem 1rem 3rem; }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="site-header">
+  <div class="header-icon">⚓</div>
+  <div class="header-text">
+    <h1>Pelabuhan Perikanan Nusantara Brondong</h1>
+    <p>Sistem Informasi Pendaratan Ikan — Data Prototype 1–7 Maret 2026</p>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-brand"><span class="nav-dot"></span>SiPendaratan</div>
+  <div class="nav-links">
+    <a href="/">Dashboard</a>
+    <a href="/statistik" class="active">Statistik</a>
+    <a href="/prediksi">Prediksi ML</a>
+    <a href="/api/pendaratan" target="_blank">API</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h2>Statistik Produksi</h2>
+    <p>Analisis top komoditas ikan dan tren volume harian 1–7 Maret 2026</p>
+  </div>
+
+  <div class="charts-grid">
+
+    <!-- Top 10 Ikan -->
+    <div class="chart-card">
+      <div class="chart-title">Top 10 Komoditas Ikan</div>
+      <div class="chart-sub">Berdasarkan total volume (kg)</div>
+      {% if data %}
+      {% set max_vol = data[0].total %}
+      <div class="fish-list">
+        {% for d in data %}
+        {% set pct_width = (d.total / max_vol * 100)|int if max_vol > 0 else 0 %}
+        <div class="fish-row">
+          <div class="fish-label-row">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="fish-rank {% if loop.index <= 3 %}gold{% endif %}">{{ loop.index }}</span>
+              <span class="fish-name">{{ d.nama_ikan }}</span>
+            </div>
+            <span class="fish-val">{{ "{:,.0f}".format(d.total) }} kg</span>
+          </div>
+          <div class="fish-bar-bg">
+            <div class="fish-bar-fill {% if loop.index <= 3 %}gold{% endif %}" data-width="{{ pct_width }}"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color:var(--muted);font-size:14px;">Belum ada data.</p>
+      {% endif %}
+    </div>
+
+    <!-- Donut Top 5 -->
+    <div class="chart-card">
+      <div class="chart-title">Distribusi Top 5 Ikan</div>
+      <div class="chart-sub">Proporsi volume produksi</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem;">
+        {% set colors = ['#38bdf8','#fcd34d','#34d399','#a78bfa','#fb7185'] %}
+        {% for d in data[:5] %}
+        <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);">
+          <span class="legend-dot" data-color="{{ colors[loop.index0] }}" style="width:10px;height:10px;border-radius:2px;"></span>
+          {{ d.nama_ikan }}
+        </span>
+        {% endfor %}
+      </div>
+      <div style="position:relative;height:230px;">
+        <canvas id="donutChart" role="img" aria-label="Donut chart distribusi top 5 ikan berdasarkan volume">
+          {% for d in data[:5] %}{{ d.nama_ikan }}: {{ d.total }}kg{% if not loop.last %}, {% endif %}{% endfor %}
+        </canvas>
+      </div>
+    </div>
+
+    <!-- Tren Harian -->
+    <div class="chart-card full">
+      <div class="chart-title">Tren Volume Harian</div>
+      <div class="chart-sub">Total volume tangkapan per hari — 1 sampai 7 Maret 2026</div>
+      <div style="display:flex;gap:16px;margin-bottom:1rem;flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);">
+          <span style="width:20px;height:3px;border-radius:2px;background:#38bdf8;"></span>Volume (kg)
+        </span>
+        <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);">
+          <span style="width:10px;height:10px;border-radius:2px;background:rgba(252,211,77,.3);border:1px solid #fcd34d;"></span>Nilai Produksi (Rp)
+        </span>
+      </div>
+      <div style="position:relative;height:260px;">
+        <canvas id="trenChart" role="img" aria-label="Chart tren volume dan nilai produksi harian">
+          Data tren harian pendaratan ikan 1–7 Maret 2026.
+        </canvas>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script id="chart-data" type="application/json">
+{
+  "topIkan": {{ data[:5] | tojson }},
+  "tren": {{ tren | tojson }}
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  document.querySelectorAll('.fish-bar-fill[data-width]').forEach(el => {
+    el.style.width = el.dataset.width + '%';
+  });
+  document.querySelectorAll('.legend-dot[data-color]').forEach(el => {
+    el.style.backgroundColor = el.dataset.color;
+  });
+
+  const parsedData = JSON.parse(document.getElementById('chart-data').textContent);
+
+  const topIkan = parsedData.topIkan.map(d => ({
+    nama: d.nama_ikan,
+    total: Number(d.total)
+  }));
+
+  const trenData = {
+    labels: parsedData.tren.map(t => t.bulan),
+    volume: parsedData.tren.map(t => Number(t.total_volume)),
+    nilai:  parsedData.tren.map(t => Number(t.total_nilai))
+  };
+
+  new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: topIkan.map(d => d.nama),
+      datasets: [{
+        data: topIkan.map(d => d.total),
+        backgroundColor: ['#38bdf8','#fcd34d','#34d399','#a78bfa','#fb7185'],
+        borderColor: '#0a1e33',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed.toLocaleString('id-ID')} kg` } }
+      },
+      cutout: '65%'
+    }
+  });
+
+  new Chart(document.getElementById('trenChart'), {
+    type: 'bar',
+    data: {
+      labels: trenData.labels,
+      datasets: [
+        {
+          type: 'line', label: 'Volume (kg)',
+          data: trenData.volume,
+          borderColor: '#38bdf8', backgroundColor: 'rgba(56,189,248,0.08)',
+          borderWidth: 2, pointBackgroundColor: '#38bdf8', pointRadius: 5,
+          tension: 0.4, yAxisID: 'y'
+        },
+        {
+          type: 'bar', label: 'Nilai (Rp)',
+          data: trenData.nilai,
+          backgroundColor: 'rgba(252,211,77,0.15)',
+          borderColor: 'rgba(252,211,77,0.5)',
+          borderWidth: 1, borderRadius: 5, yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ctx.datasetIndex === 0
+              ? ` Volume: ${Math.round(ctx.parsed.y).toLocaleString('id-ID')} kg`
+              : ` Nilai: Rp ${Math.round(ctx.parsed.y).toLocaleString('id-ID')}`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(56,189,248,0.06)' }, ticks: { color: '#7cb9d8', font: { size: 11 }, autoSkip: false, maxRotation: 0 } },
+        y: { position: 'left', grid: { color: 'rgba(56,189,248,0.06)' }, ticks: { color: '#7cb9d8', font: { size: 11 }, callback: v => v.toLocaleString('id-ID') + ' kg' } },
+        y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#7cb9d8', font: { size: 11 }, callback: v => 'Rp ' + (v/1000000).toFixed(1) + 'M' } }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
